@@ -2587,7 +2587,7 @@ nav::before{
     }
 }
 @media (prefers-reduced-motion: reduce){
-    .hero-shader-gradient{
+    .hero:not([data-motion="playing"]) .hero-shader-gradient{
         animation:none !important;
         opacity:1 !important;
         transform:translate3d(var(--hero-sphere-x), var(--hero-sphere-y), 0) scaleX(var(--hero-sphere-scale-x)) scale(1) !important;
@@ -2758,7 +2758,8 @@ nav::before{
 
   </style>
 <link rel="stylesheet" href="assets/type-system.css?v=20261204a">
-<link rel="stylesheet" href="assets/hero-production.css?v=20261204b">
+<link rel="preload" as="image" href="assets/hero-field-poster.webp">
+<link rel="stylesheet" href="assets/hero-production.css?v=20261204c">
 <link rel="stylesheet" href="assets/interaction-system.css?v=20261113w">
 <link rel="stylesheet" href="assets/motion-system.css?v=20261113w">
 </head>
@@ -2778,7 +2779,15 @@ nav::before{
 </nav>
 <main id="main-content" tabindex="-1">
 <section class="hero">
-<div class="hero-shader-parallax" aria-hidden="true"><div class="hero-shader-gradient" id="heroShaderGradient"></div></div>
+<div class="hero-shader-parallax" aria-hidden="true">
+  <div class="hero-shader-gradient">
+    <video class="hero-field-video" muted playsinline loop preload="none" tabindex="-1" disablepictureinpicture>
+      <source data-src="assets/hero-field-loop.mp4" type="video/mp4">
+      <source data-src="assets/hero-field-loop.webm" type="video/webm">
+    </video>
+    <div class="hero-field-webgl" id="heroShaderGradient"></div>
+  </div>
+</div>
 <div class="hero-content">
 <div class="hero-award-stars has-initial-wave" role="img" aria-label="Six major design awards">
 <svg style="--star-index:0" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 0 13.84 7.57 20.49 3.51 16.43 10.16 24 12 16.43 13.84 20.49 20.49 13.84 16.43 12 24 10.16 16.43 3.51 20.49 7.57 13.84 0 12 7.57 10.16 3.51 3.51 10.16 7.57Z"/></svg>
@@ -2795,6 +2804,7 @@ nav::before{
 </h1>
 <p class="hero-subtitle">Specialist in brand experience design.<br/>Strategy. Design. Art direction. AI.</p>
 </div>
+<button class="hero-playback" type="button" hidden>Play animation</button>
 </section>
 <section class="highlights-section" id="highlights">
 <h2 class="selected-works-title">Highlights</h2>
@@ -3111,7 +3121,7 @@ nav::before{
       </div>
     </div>
   </footer>
-<script src="assets/hero-production-motion.js?v=20261204b" defer></script>
+<script src="assets/hero-production-motion.js?v=20261204c" defer></script>
 <script src="assets/project-motion.js?v=20261113w" defer></script>
 <script src="assets/thumbs/list/manifest.js"></script>
 <script>

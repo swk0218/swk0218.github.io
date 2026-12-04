@@ -1,4 +1,4 @@
-/* Let the organic field grow and dissolve with reversible scroll progress. */
+/* Keep the original hero choreography across the available background renderers. */
 (() => {
   const hero = document.querySelector('.hero');
   const slot = document.getElementById('typingText');
@@ -11,14 +11,24 @@
   const stars = [...hero.querySelectorAll('.hero-award-stars svg')];
   const words = ['Strategic', 'Refined', 'Iconic', 'Distinct', 'Bold', 'Just Cool'];
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  let index = 0, current, cleanup, started = false;
+  const button = hero.querySelector('.hero-playback');
+  const field = hero.querySelector('.hero-shader-gradient');
+  const mount = document.getElementById('heroShaderGradient');
+  const video = field.querySelector('video');
+  let motionEnabled = !preference.matches;
+  let videoOnly = preference.matches;
+  let shaderRequested = false;
+  let shaderCheck, shaderAttempts = 0;
+  let videoLoaded = false, videoUnavailable = false, playbackBlocked = false;
+  let timer, cleanup, index = 0;
+  let current = slot.querySelector('.flip-word');
   let starAnimations = [];
   let layoutFrame;
   let scrollFrame, backgroundVisible = true;
 
   function backgroundScroll() {
     if (!background) return;
-    if (preference.matches) {
+    if (!motionEnabled) {
       background.style.removeProperty('transform');
       background.style.removeProperty('opacity');
       hero.removeAttribute('data-parallax-active');
@@ -72,7 +82,7 @@
     const node = document.createElement('span');
     node.className = 'flip-word';
     node.setAttribute('aria-hidden', 'true');
-    if (animate && !preference.matches) node.classList.add('is-entering');
+    if (animate) node.classList.add('is-entering');
     [...word].forEach((char, order) => {
       const letter = document.createElement('span');
       letter.textContent = char === ' ' ? '\u00a0' : char;
@@ -86,7 +96,7 @@
     if (awards) awards.classList.remove('has-initial-wave');
     starAnimations.forEach(animation => animation.cancel());
     starAnimations = [];
-    if (preference.matches) return;
+    if (!motionEnabled || !stars.length || typeof stars[0].animate !== 'function') return;
     const blur = matchMedia('(max-width: 600px)').matches ? '.45px' : '.65px';
     // A disappearing/reappearing full turn travels across the six fixed centers.
     // Its 1.375s total matches the final staggered letter settling into place.
@@ -99,59 +109,156 @@
   }
 
   function flip() {
-    if (document.hidden) return;
+    if (!motionEnabled || document.hidden || !backgroundVisible) return;
     clearTimeout(cleanup);
     slot.querySelectorAll('.is-leaving').forEach(node => node.remove());
     const previous = current;
     index = (index + 1) % words.length;
     current = makeWord(words[index], true);
-    if (previous && !preference.matches) previous.classList.add('is-leaving');
+    previous.classList.add('is-leaving');
     slot.append(current);
-    if (previous) {
-      if (preference.matches) previous.remove();
-      else cleanup = setTimeout(() => previous.remove(), 440);
-    }
+    cleanup = setTimeout(() => previous.remove(), 440);
     heading.setAttribute('aria-label', `Crafting ${words[index].toLowerCase()} brand visuals`);
     hero.dataset.keyword = words[index];
     queueLayout();
     awardWave();
   }
 
-  function start() {
-    if (started) return;
-    started = true;
-    slot.classList.add('flip-slot');
-    // Adopt the word prepared in HTML without restarting its staged first reveal.
-    current = slot.querySelector('.flip-word');
-    if (!current) {
-      current = makeWord(words[index], true);
-      current.classList.add('is-initial');
-      slot.replaceChildren(current);
-    }
-    heading.setAttribute('aria-label', 'Crafting strategic brand visuals');
-    hero.dataset.keyword = words[index];
-    queueLayout();
-    // Match visible entrances: 2850ms + 300ms incoming delay - 650ms first reveal = 2500ms.
-    setTimeout(() => {
-      flip();
-      setInterval(flip, 2500);
-    }, 2850);
+  function updateButton() {
+    button.hidden = !preference.matches && !playbackBlocked;
+    const label = motionEnabled ? 'Pause animation' : 'Play animation';
+    if (button.textContent !== label) button.textContent = label;
   }
-  start();
-  // Font completion adjusts layout without delaying or replaying the entrance.
-  if (document.fonts) document.fonts.ready.then(queueLayout);
-  // Let the foreground paint before loading the larger WebGL background bundle.
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const shader = document.createElement('script');
-    shader.src = 'assets/hero-shadergradient.js?v=20260915';
-    shader.async = true;
-    document.body.append(shader);
-  }));
-  preference.addEventListener('change', () => {
-    starAnimations.forEach(animation => animation.cancel());
-    starAnimations = [];
-    queueBackground();
+
+  function syncVideo() {
+    if (!motionEnabled || !backgroundVisible || document.hidden || !videoOnly) {
+      video.pause();
+      return;
+    }
+    if (videoUnavailable) return;
+    if (!videoLoaded) {
+      videoLoaded = true;
+      for (const source of video.querySelectorAll('source')) source.src = source.dataset.src;
+      video.muted = true;
+      video.load();
+    }
+    if (!video.paused) return;
+    const attempt = video.play();
+    if (attempt) attempt.catch(error => {
+      if (error.name === 'NotAllowedError' && motionEnabled && backgroundVisible && !document.hidden) {
+        playbackBlocked = true;
+        setMotion(false);
+      }
+    });
+  }
+
+  function useVideo() {
+    videoOnly = true;
+    clearTimeout(shaderCheck);
+    shaderCheck = null;
+    mount.hidden = true;
+    if (field.dataset.renderer === 'webgl') delete field.dataset.renderer;
+    syncVideo();
+  }
+
+  function supportsShader() {
+    // Skip the large 3D bundle on blocked or software-only graphics drivers.
+    try {
+      const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+      if (!probe) return false;
+      probe.getExtension('WEBGL_lose_context')?.loseContext();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function checkShader() {
+    shaderCheck = null;
+    if (videoOnly || !motionEnabled || !backgroundVisible || document.hidden) return;
+    // Three marks its own canvas once it creates the renderer. Keep the poster
+    // until the real scene has drawn, including on slower graphics drivers.
+    const canvas = mount.querySelector('canvas[data-engine]');
+    const gl = canvas?.getContext('webgl2');
+    if (gl && !gl.isContextLost() && gl.getParameter(gl.CURRENT_PROGRAM)) {
+      field.dataset.renderer = 'webgl';
+      return;
+    }
+    if (++shaderAttempts >= 40) { useVideo(); return; }
+    shaderCheck = setTimeout(checkShader, 150);
+  }
+
+  function syncBackground() {
+    if (videoOnly) { useVideo(); return; }
+    if (!motionEnabled || !backgroundVisible || document.hidden) return;
+    if (!shaderRequested) {
+      shaderRequested = true;
+      if (!supportsShader()) { useVideo(); return; }
+      const shader = document.createElement('script');
+      shader.src = 'assets/hero-shadergradient.js?v=20260915';
+      shader.async = true;
+      shader.onerror = useVideo;
+      document.body.append(shader);
+    }
+    if (!shaderCheck && field.dataset.renderer !== 'webgl') checkShader();
+  }
+
+  function setMotion(enabled, initial = false) {
+    const changed = initial || enabled !== motionEnabled;
+    motionEnabled = enabled;
+    hero.dataset.motion = enabled ? 'playing' : 'paused';
+    updateButton();
+    if (!changed) { syncBackground(); return; }
+    clearTimeout(timer);
+    clearTimeout(cleanup);
+    for (const node of slot.querySelectorAll('.is-leaving')) node.remove();
+    if (enabled) {
+      if (!initial) {
+        current.classList.remove('is-initial');
+        current.classList.add('is-entering');
+        awardWave();
+      }
+      function tick() { flip(); timer = setTimeout(tick, 2500); }
+      timer = setTimeout(tick, initial ? 2850 : 2500);
+    } else {
+      current.classList.remove('is-entering', 'is-initial');
+      awards.classList.remove('has-initial-wave');
+      for (const animation of starAnimations) animation.cancel();
+      starAnimations = [];
+    }
+    queueLayout();
+    // A direct play click retains the browser's user activation for video.
+    if (initial && enabled && !videoOnly) {
+      requestAnimationFrame(() => requestAnimationFrame(syncBackground));
+    } else {
+      syncBackground();
+    }
+  }
+
+  if (!current) {
+    current = makeWord(words[0], false);
+    slot.replaceChildren(current);
+  }
+  slot.classList.add('flip-slot');
+  hero.dataset.keyword = words[index];
+  video.addEventListener('playing', () => { field.dataset.renderer = 'video'; });
+  video.addEventListener('error', () => {
+    videoUnavailable = true;
+    delete field.dataset.renderer;
   });
+  mount.addEventListener('webglcontextcreationerror', useVideo, true);
+  mount.addEventListener('webglcontextlost', useVideo, true);
+  new MutationObserver(() => {
+    if (mount.classList.contains('hero-shader-gradient--failed') && !videoOnly) useVideo();
+  }).observe(mount, { attributes: true, attributeFilter: ['class'] });
+  button.addEventListener('click', () => setMotion(!motionEnabled));
+  preference.addEventListener('change', () => {
+    if (preference.matches) videoOnly = true;
+    setMotion(!preference.matches);
+  });
+  document.addEventListener('visibilitychange', syncBackground);
+  setMotion(motionEnabled, true);
+  if (document.fonts) document.fonts.ready.then(queueLayout);
   window.addEventListener('resize', queueLayout);
   window.addEventListener('load', queueLayout);
   if ('ResizeObserver' in window && navigation) new ResizeObserver(queueLayout).observe(navigation);
@@ -159,6 +266,7 @@
   if (background && 'IntersectionObserver' in window) {
     new IntersectionObserver(entries => {
       backgroundVisible = entries[0].isIntersecting;
+      syncBackground();
       queueBackground();
     }, { threshold: 0 }).observe(hero);
   }
