@@ -55,8 +55,20 @@ body .hero-title .hero-line + .hero-line { margin-top: calc(-.05em + .5px) !impo
   /* The controller limits this optical lift against the full navigation haze. */
   body .hero-content { transform: translateY(var(--hero-copy-optical-offset, 0px)) !important; }
 }
-@media (max-width: 360px) {
-  body .hero p.hero-subtitle { white-space: normal !important; text-wrap: wrap !important; }
+.hero-intro, .hero-disciplines { display: block; }
+.hero-outcome { display: inline-block; max-inline-size: 100%; }
+@media (max-width: 768px) {
+  body .hero p.hero-subtitle {
+    width: min(calc(100vw - 2rem), 42ch) !important;
+    white-space: normal !important;
+    text-wrap: balance !important;
+    line-height: 1.22 !important;
+  }
+  .hero-disciplines { margin-block-start: .18em; }
+}
+@media (max-width: 480px) {
+  body .hero p.hero-subtitle { font-size: clamp(1rem, 4.7vw, 1.28rem) !important; }
+  .hero-outcome { display: block; }
 }
 #typingText.flip-slot {
   display: inline-grid;

@@ -59,3 +59,54 @@ body nav .logo .edition-credit {
   letter-spacing: .01em;
   opacity: .76;
 }
+
+/* Short editorial phrases stay together when there is room for them. */
+.about-subtitle :is(.type-phrase, .school-name) { display: inline; }
+@media (max-width: 768px) {
+  .type-phrase {
+    display: inline-block;
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
+  }
+  body .about-subtitle .type-phrase { display: inline-block; }
+  body .about .about-subtitle {
+    font-size: 1rem;
+    letter-spacing: .01em;
+  }
+  .about-subtitle .about-education .school-name { display: block; }
+  body .about-text {
+    max-inline-size: 42ch;
+    letter-spacing: .008em;
+    line-height: 1.55;
+  }
+  .about-text .bio-sentence {
+    display: block;
+    text-wrap: balance;
+  }
+  .about-text .bio-sentence + .bio-sentence { margin-block-start: .48em; }
+  .about-text .bio-closing-break { display: none; }
+  .about-text .bio-closing { margin-block-start: .9em; }
+  .about-text p + p { margin-block-start: 1em; }
+  .project-description, .work-item-tagline, .work-item-title,
+  .project-header .project-title, .overview-section .lede,
+  .project-meta .meta-value, .next .next-link,
+  .feature-title, .feature-source, .feature-note {
+    text-wrap: balance;
+  }
+  .overview-section .body p, .site-footer .footer-disclaimer {
+    text-wrap: pretty;
+  }
+}
+@media (max-width: 520px) {
+  /* Give the values enough room for complete roles and disciplines. */
+  .project-header .project-meta {
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: .45rem 1rem !important;
+  }
+  .project-header .meta-block { display: contents; }
+  .project-header .meta-label { margin-block-end: 0; }
+}
+@media (max-width: 430px) {
+  body .work-item-title { font-size: clamp(1.55rem, 7.3vw, 1.8rem); }
+}
