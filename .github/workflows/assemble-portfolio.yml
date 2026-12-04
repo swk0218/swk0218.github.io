@@ -1,0 +1,40 @@
+name: Prepare portfolio for OpenAI
+on:
+  push:
+    branches: [prepare-for-openai]
+    paths: [.github/workflows/assemble-portfolio.yml]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: edition-tools
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: swk0218/Portfolio
+          ref: 007839f2fac8d39fdfd6385745674f3ce4f610b8
+          path: original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: publication
+      - name: Copy the original site and prepare its independent edition
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e publication/for-openai
+          mkdir publication/for-openai
+          git -C original archive HEAD -- index.html .nojekyll assets projects | tar -x -C publication/for-openai
+          python edition-tools/make_edition.py publication/for-openai
+          test -s publication/for-openai/assets/hero-production-motion.js
+          test -s publication/for-openai/projects/mrgb.html
+          cd publication
+          git add -- for-openai
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add the independent OpenAI portfolio under for-openai'
+          git push origin HEAD:refs/heads/for-openai-ready
