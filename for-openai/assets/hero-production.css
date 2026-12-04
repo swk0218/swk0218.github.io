@@ -30,7 +30,7 @@ body .hero-title .typing-slot { width: 100% !important; min-width: 0; }
 body .hero-title .hero-line,
 body #typingText.flip-slot { height: .96em !important; line-height: .96 !important; }
 body .hero-title .hero-line + .hero-line { margin-top: calc(-.05em + .5px) !important; }
-.hero-word { display: inline-block; }
+.hero-word { display: inline-block; white-space: nowrap; }
 /* Retain the developed f-to-t allowance and native kerning in each word. */
 .hero-kern-ft { letter-spacing: -.007em; }
 @media (min-width: 1200px) {
@@ -43,7 +43,7 @@ body .hero-title .hero-line + .hero-line { margin-top: calc(-.05em + .5px) !impo
 }
 @media (max-width: 1199px) {
   body .hero h1.hero-title {
-    font-size: clamp(2.4rem, min(17vw, 10.8svh), 7rem) !important;
+    font-size: min(13vw, clamp(2.4rem, 10.8svh, 7rem)) !important;
     margin-bottom: clamp(12px, 1.8svh, 20px) !important;
   }
 }

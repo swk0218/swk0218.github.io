@@ -111,7 +111,7 @@
       if (preference.matches) previous.remove();
       else cleanup = setTimeout(() => previous.remove(), 440);
     }
-    heading.setAttribute('aria-label', `Crafting ${words[index].toLowerCase()} identities`);
+    heading.setAttribute('aria-label', `Crafting ${words[index].toLowerCase()} brand visuals`);
     hero.dataset.keyword = words[index];
     queueLayout();
     awardWave();
@@ -128,7 +128,7 @@
       current.classList.add('is-initial');
       slot.replaceChildren(current);
     }
-    heading.setAttribute('aria-label', 'Crafting strategic identities');
+    heading.setAttribute('aria-label', 'Crafting strategic brand visuals');
     hero.dataset.keyword = words[index];
     queueLayout();
     // Match visible entrances: 2850ms + 300ms incoming delay - 650ms first reveal = 2500ms.
