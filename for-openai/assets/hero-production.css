@@ -56,19 +56,29 @@ body .hero-title .hero-line + .hero-line { margin-top: calc(-.05em + .5px) !impo
   body .hero-content { transform: translateY(var(--hero-copy-optical-offset, 0px)) !important; }
 }
 .hero-intro, .hero-disciplines { display: block; }
-.hero-outcome { display: inline-block; max-inline-size: 100%; }
+
+@media (min-width: 769px) {
+  /* The animated title can be narrower than a full line of supporting copy. */
+  body .hero p.hero-subtitle {
+    width: auto !important;
+    max-width: none !important;
+    margin-inline: calc(50% - 50vw + 1rem) !important;
+  }
+}
 @media (max-width: 768px) {
   body .hero p.hero-subtitle {
     width: min(calc(100vw - 2rem), 42ch) !important;
     white-space: normal !important;
     text-wrap: balance !important;
-    line-height: 1.22 !important;
+    line-height: 1.25 !important;
   }
-  .hero-disciplines { margin-block-start: .18em; }
+  .hero-outcome { display: block; }
 }
 @media (max-width: 480px) {
-  body .hero p.hero-subtitle { font-size: clamp(1rem, 4.7vw, 1.28rem) !important; }
-  .hero-outcome { display: block; }
+  body .hero p.hero-subtitle { font-size: clamp(1.0625rem, 5vw, 1.36rem) !important; }
+}
+@media (min-width: 481px) and (max-width: 768px) and (min-height: 481px) {
+  body .hero p.hero-subtitle { font-size: clamp(1.25rem, calc(.36rem + 4.3vw), 2.7rem) !important; }
 }
 #typingText.flip-slot {
   display: inline-grid;
