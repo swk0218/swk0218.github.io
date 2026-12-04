@@ -8,7 +8,7 @@ body .hero h1.hero-title {
   text-transform: none;
   width: 100%;
   min-width: 0;
-  font-size: clamp(7rem, min(13.05vw, 18.9vh), 12.6rem) !important;
+  font-size: clamp(7rem, min(13.05vw, 18.9vh, calc(42svh - 13rem)), 12.6rem) !important;
   margin-bottom: clamp(1.8rem, 3.8vh, 2.7rem) !important;
   animation: none !important;
   opacity: 1 !important;
@@ -39,7 +39,10 @@ body .hero-title .hero-line + .hero-line { margin-top: calc(-.05em + .5px) !impo
   }
 }
 @media (min-width: 1200px) and (max-height: 820px) {
-  body .hero h1.hero-title { font-size: clamp(4.5rem, min(11.25vw, 16.65svh), 9rem) !important; }
+  /* Keep the introduction clear of the bottom edge on short laptop viewports. */
+  body .hero h1.hero-title {
+    font-size: clamp(4.5rem, min(11.25vw, 16.65svh, calc(25svh - 4rem)), 9rem) !important;
+  }
 }
 @media (max-width: 1199px) {
   body .hero h1.hero-title {
@@ -72,10 +75,9 @@ body .hero-title .hero-line + .hero-line { margin-top: calc(-.05em + .5px) !impo
     text-wrap: balance !important;
     line-height: 1.25 !important;
   }
-  .hero-outcome { display: block; }
 }
 @media (max-width: 480px) {
-  body .hero p.hero-subtitle { font-size: clamp(1.0625rem, 5vw, 1.36rem) !important; }
+  body .hero p.hero-subtitle { font-size: clamp(1rem, 5vw, 1.36rem) !important; }
 }
 @media (min-width: 481px) and (max-width: 768px) and (min-height: 481px) {
   body .hero p.hero-subtitle { font-size: clamp(1.25rem, calc(.36rem + 4.3vw), 2.7rem) !important; }
